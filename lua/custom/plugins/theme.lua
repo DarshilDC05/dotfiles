@@ -38,6 +38,44 @@ local registry = {
     end,
   },
   { src = gh 'rose-pine/neovim', name = 'rose-pine', schemes = { 'rose-pine-main', 'rose-pine-moon', 'rose-pine-dawn' } },
+  {
+    src = gh 'Aejkatappaja/sora',
+    schemes = { 'sora' },
+    config = function()
+      require('sora').setup {
+        transparent = false, -- true lets the terminal background show through
+        italic = true,
+        italic_comments = true,
+
+        -- Recolour the palette. Runs before any highlight group is built, so a
+        -- change here reaches everything that uses that key -- setting `cyan`
+        -- restyles functions, the accent and the terminal blue together.
+        -- Mutate the table; a return value is ignored. Keys: see
+        -- `lua/sora/palette.lua` in the plugin.
+        on_colors = function(colors)
+          colors.cyan = '#7dcfff'      -- the signature accent
+          colors.fg_comment = '#6b7a90' -- comments, a touch brighter
+          -- colors.bg = '#0b0d14'         -- darker background
+          colors.bg = '#000000'         -- black background
+          -- `bg` is the editor ground only. Floats and sidebars (neo-tree
+          -- links NeoTreeNormal -> NormalFloat) read `bg_float`, and the
+          -- statusline reads `bg_statusline`, so they have to follow it here
+          -- or they keep sora's blue-tinted near-black and look untouched.
+          colors.bg_float = '#000000'
+          colors.bg_statusline = '#000000'
+        end,
+
+        -- Override individual highlight groups. Runs last, immediately before
+        -- the groups are set, so it wins over everything above -- use it when
+        -- one group is wrong rather than a whole colour.
+        on_highlights = function(highlights, colors)
+           highlights.Comment = { fg = colors.fg_dim, italic = false }
+           highlights.CursorLine = { bg = '#141824' }
+           highlights['@keyword'] = { fg = colors.rose, bold = true }
+        end,
+      }
+    end,
+  },
   { src = gh 'ellisonleao/gruvbox.nvim', schemes = { 'gruvbox' } },
   { src = gh 'EdenEast/nightfox.nvim', schemes = { 'nightfox', 'dayfox', 'dawnfox', 'duskfox', 'nordfox', 'terafox', 'carbonfox' } },
   { src = gh 'navarasu/onedark.nvim', schemes = { 'onedark' } },
