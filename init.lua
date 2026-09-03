@@ -25,8 +25,6 @@ What is Kickstart?
   Kickstart.nvim is *not* a distribution.
 
   Kickstart.nvim is a starting point for your own configuration.
-    The goal is that you can read every line of code, top-to-bottom, understand
-    what your configuration is doing, and modify it to suit your needs.
 
     Once you've done that, you can start exploring, configuring and tinkering to
     make Neovim your own! That might mean leaving Kickstart just the way it is for a while
@@ -91,10 +89,27 @@ P.S. You can delete this when you're done too. It's your config now! :)
 do
   -- Enable faster startup by caching compiled Lua modules
   vim.loader.enable()
+  vim.opt.tabstop = 4
+  vim.opt.shiftwidth = 4
+  vim.opt.expandtab = true
 
+  vim.opt.autoindent = true
+  vim.opt.smartindent = true
+  vim.opt.cindent = true
   -- Set <space> as the leader key
   -- See `:help mapleader`
   --  NOTE: Must happen before plugins are loaded (otherwise wrong leader will be used)
+  vim.opt.autoread = true
+  vim.opt.updatetime = 500
+
+  vim.api.nvim_create_autocmd(
+      {"FocusGained", "BufEnter", "CursorHold", "CursorHoldI"},
+      {
+          callback = function()
+              vim.cmd("checktime")
+          end,
+      }
+  )
   vim.g.mapleader = ' '
   vim.g.maplocalleader = ' '
 
@@ -391,10 +406,20 @@ do
     },
   }
 
+  vim.pack.add { gh 'Shatur/neovim-ayu' }
+
+  require('ayu').setup({
+    mirage = false,
+  })
+  vim.pack.add { gh 'bluz71/vim-moonfly-colors' }
+  vim.pack.add { gh 'bluz71/vim-nightfly-colors' }
+  vim.cmd.colorscheme('ayu')
+  -- vim.cmd.colorscheme('moonfly')
+  -- vim.cmd.colorscheme('nightfly')
   -- Load the colorscheme here.
   -- Like many other themes, this one has different styles, and you could load
   -- any other, such as 'tokyonight-storm', 'tokyonight-moon', or 'tokyonight-day'.
-  vim.cmd.colorscheme 'tokyonight-night'
+  -- vim.cmd.colorscheme 'tokyonight-night'
 
   -- Highlight todo, notes, etc in comments
   vim.pack.add { gh 'folke/todo-comments.nvim' }
@@ -403,6 +428,12 @@ do
   -- [[ mini.nvim ]]
   --  A collection of various small independent plugins/modules
   vim.pack.add { gh 'nvim-mini/mini.nvim' }
+
+  vim.keymap.set('n', '<leader>t', function()
+    vim.cmd('belowright split')
+    vim.cmd('resize 12')
+    vim.cmd('terminal')
+  end, { desc = 'Terminal Split' })
 
   -- Better Around/Inside textobjects
   --
@@ -482,7 +513,15 @@ do
 
   -- NOTE: You can install multiple plugins at once
   vim.pack.add(telescope_plugins)
+  
+  vim.pack.add{gh 'iamcco/markdown-preview.nvim'}
 
+  vim.pack.add {
+    gh 'nvim-neo-tree/neo-tree.nvim',
+    gh 'MunifTanjim/nui.nvim',
+  }
+  vim.pack.add { gh 'windwp/nvim-autopairs' }
+  require('nvim-autopairs').setup({})
   -- See `:help telescope` and `:help telescope.setup()`
   require('telescope').setup {
     -- You can put your default mappings / updates / etc. in here
@@ -498,6 +537,16 @@ do
       ['ui-select'] = { require('telescope.themes').get_dropdown() },
     },
   }
+
+  require('neo-tree').setup({
+    window = {
+      width = 30,
+    },
+  })
+
+  vim.keymap.set('n', '<leader>e', '<cmd>Neotree filesystem reveal left<CR>', {
+    desc = 'File Explorer',
+  })
 
   -- Enable Telescope extensions if they are installed
   pcall(require('telescope').load_extension, 'fzf')
@@ -686,9 +735,9 @@ do
   --  See `:help lsp-config` for information about keys and how to configure
   ---@type table<string, vim.lsp.Config>
   local servers = {
-    -- clangd = {},
+    clangd = {},
     -- gopls = {},
-    -- pyright = {},
+    pyright = {},
     -- rust_analyzer = {},
     --
     -- Some languages (like typescript) have entire language plugins that can be useful:
@@ -846,8 +895,7 @@ do
       -- <c-k>: Toggle signature help
       --
       -- See `:help blink-cmp-config-keymap` for defining your own keymap
-      preset = 'default',
-
+      preset = 'super-tab',
       -- For more advanced Luasnip keymaps (e.g. selecting choice nodes, expansion) see:
       --    https://github.com/L3MON4D3/LuaSnip?tab=readme-ov-file#keymaps
     },
