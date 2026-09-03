@@ -10,7 +10,7 @@ local M = {}
 local gh = function(repo) return 'https://github.com/' .. repo end
 
 -- Each entry maps one plugin to the scheme names it provides.
--- `config` runs before `:colorscheme` for themes that need a setup() call.
+-- `config(scheme_name)` runs before `:colorscheme` for themes needing setup().
 local registry = {
   -- Already installed by init.lua; listed here so they show up in the picker.
   { schemes = { 'ayu', 'ayu-dark', 'ayu-mirage', 'ayu-light' } },
@@ -21,6 +21,22 @@ local registry = {
   -- Installed on first use.
   { src = gh 'catppuccin/nvim', name = 'catppuccin', schemes = { 'catppuccin-mocha', 'catppuccin-macchiato', 'catppuccin-frappe', 'catppuccin-latte' } },
   { src = gh 'rebelot/kanagawa.nvim', schemes = { 'kanagawa-wave', 'kanagawa-dragon', 'kanagawa-lotus' } },
+  {
+    src = gh 'oskarnurm/koda.nvim',
+    schemes = { 'koda', 'koda-dark', 'koda-moss', 'koda-light', 'koda-glade' },
+    -- koda takes its palette from setup(), so the variant must be configured
+    -- before `:colorscheme`. These darkened backgrounds are what the reference
+    -- config used; the light and glade variants take the theme's own defaults.
+    config = function(scheme)
+      local overrides = {
+        ['koda-dark'] = { bg = '#090909', line = '#1a1a1a' },
+        ['koda-moss'] = { bg = '#090d0e', line = '#151d1e' },
+      }
+      -- Bare `koda` follows 'background', matching its dark variant.
+      if scheme == 'koda' and vim.o.background ~= 'light' then scheme = 'koda-dark' end
+      require('koda').setup { colors = overrides[scheme] or {} }
+    end,
+  },
   { src = gh 'rose-pine/neovim', name = 'rose-pine', schemes = { 'rose-pine-main', 'rose-pine-moon', 'rose-pine-dawn' } },
   { src = gh 'ellisonleao/gruvbox.nvim', schemes = { 'gruvbox' } },
   { src = gh 'EdenEast/nightfox.nvim', schemes = { 'nightfox', 'dayfox', 'dawnfox', 'duskfox', 'nordfox', 'terafox', 'carbonfox' } },
@@ -117,7 +133,9 @@ local function apply(name, opts)
 
   if not ensure_installed(entry) then return false end
 
-  if entry.config then pcall(entry.config) end
+  -- `config` receives the scheme name, since one plugin can supply several
+  -- variants that need different setup (koda below).
+  if entry.config then pcall(entry.config, name) end
 
   applying = true
   local ok, err = pcall(vim.cmd.colorscheme, name)
