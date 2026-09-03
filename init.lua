@@ -114,7 +114,7 @@ do
   vim.g.maplocalleader = ' '
 
   -- Set to true if you have a Nerd Font installed and selected in the terminal
-  vim.g.have_nerd_font = false
+  vim.g.have_nerd_font = true
 
   -- [[ Setting options ]]
   --  See `:help vim.o`
@@ -123,9 +123,10 @@ do
 
   -- Make line numbers default
   vim.o.number = true
-  -- You can also add relative line numbers, to help with jumping.
-  --  Experiment for yourself to see if you like it!
-  -- vim.o.relativenumber = true
+  -- Relative line numbers, to help with jumping. Combined with `number` above
+  -- this gives a "hybrid" gutter: the cursor line shows its absolute number
+  -- while every other line shows its distance from the cursor.
+  vim.o.relativenumber = true
 
   -- Enable mouse mode, can be useful for resizing splits for example!
   vim.o.mouse = 'a'
@@ -242,6 +243,13 @@ do
   vim.keymap.set('n', '<C-l>', '<C-w><C-l>', { desc = 'Move focus to the right window' })
   vim.keymap.set('n', '<C-j>', '<C-w><C-j>', { desc = 'Move focus to the lower window' })
   vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper window' })
+
+  -- Resize the current split from the keyboard. Complements dragging a window
+  -- separator with the mouse, which 'mouse' above already enables.
+  vim.keymap.set('n', '<C-Up>', '<Cmd>resize +2<CR>', { desc = 'Increase window height' })
+  vim.keymap.set('n', '<C-Down>', '<Cmd>resize -2<CR>', { desc = 'Decrease window height' })
+  vim.keymap.set('n', '<C-Left>', '<Cmd>vertical resize -4<CR>', { desc = 'Decrease window width' })
+  vim.keymap.set('n', '<C-Right>', '<Cmd>vertical resize +4<CR>', { desc = 'Increase window width' })
 
   -- NOTE: Some terminals have colliding keymaps or are not able to send distinct keycodes
   -- vim.keymap.set("n", "<C-S-h>", "<C-w>H", { desc = "Move window to the left" })
@@ -538,10 +546,55 @@ do
     },
   }
 
+  -- Remembered explorer width. Dragging the separator with the mouse already
+  -- works (see 'mouse' in SECTION 1), but neo-tree resets to its configured
+  -- width every time it reopens, which throws the resize away.
+  local neo_tree_width = 30
+
   require('neo-tree').setup({
     window = {
-      width = 30,
+      -- `window.width` may be a function, which neo-tree calls each time it
+      -- opens the window, so returning the remembered value makes a manual
+      -- resize stick instead of snapping back.
+      width = function() return neo_tree_width end,
     },
+  })
+
+  -- Record the new width whenever the explorer window is resized, whether by
+  -- dragging its separator with the mouse or via `:vertical resize`.
+  local function remember_neo_tree_width(win)
+    if
+      win
+      and vim.api.nvim_win_is_valid(win)
+      and vim.api.nvim_win_get_config(win).relative == '' -- skip neo-tree's float mode
+      and vim.bo[vim.api.nvim_win_get_buf(win)].filetype == 'neo-tree'
+    then
+      neo_tree_width = vim.api.nvim_win_get_width(win)
+    end
+  end
+
+  local neo_tree_group = vim.api.nvim_create_augroup('neo-tree-remember-width', { clear = true })
+
+  -- `WinResized` catches the drag as it happens, but it does not fire in every
+  -- situation, so `WinLeave`/`WinClosed` back it up: both still see the window
+  -- at its dragged width, which covers resizing and then immediately closing.
+  vim.api.nvim_create_autocmd('WinResized', {
+    group = neo_tree_group,
+    callback = function()
+      for _, win in ipairs(vim.v.event.windows or {}) do
+        remember_neo_tree_width(win)
+      end
+    end,
+  })
+
+  vim.api.nvim_create_autocmd('WinLeave', {
+    group = neo_tree_group,
+    callback = function() remember_neo_tree_width(vim.api.nvim_get_current_win()) end,
+  })
+
+  vim.api.nvim_create_autocmd('WinClosed', {
+    group = neo_tree_group,
+    callback = function(args) remember_neo_tree_width(tonumber(args.match)) end,
   })
 
   vim.keymap.set('n', '<leader>e', '<cmd>Neotree filesystem reveal left<CR>', {
@@ -1017,8 +1070,11 @@ do
 
   -- NOTE: You can add your own plugins, configuration, etc from `lua/custom/plugins/*.lua`
   --
-  --  Uncomment the following line and add your plugins to `lua/custom/plugins/*.lua` to get going.
-  -- require 'custom.plugins'
+  --  This loads every `.lua` file in `lua/custom/plugins/`, currently:
+  --    bufferline.lua - tabs across the top for open buffers
+  --    theme.lua      - `:Theme` picker, remembers your choice across restarts
+  --    debug.lua      - GDB/DAP debugging for C, C++ and Rust
+  require 'custom.plugins'
 end
 
 -- The line beneath this is called `modeline`. See `:help modeline`
