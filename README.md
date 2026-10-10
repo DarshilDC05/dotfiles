@@ -1,3 +1,31 @@
+# My Neovim config
+
+Personal Neovim configuration, based on [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim).
+Requires Neovim **0.12+** (uses the built-in `vim.pack` plugin manager).
+
+## Setup on a new machine
+
+```sh
+# 1. Install dependencies (Debian/Ubuntu example)
+sudo apt install git make unzip gcc ripgrep fd-find xclip
+
+# 2. Back up any existing config
+mv ~/.config/nvim ~/.config/nvim.bak 2>/dev/null
+mv ~/.local/share/nvim ~/.local/share/nvim.bak 2>/dev/null
+
+# 3. Clone this repo as your config
+git clone <this-repo-url> ~/.config/nvim
+
+# 4. Start Neovim -- plugins install automatically at the versions pinned in nvim-pack-lock.json
+nvim
+```
+
+A [Nerd Font](https://www.nerdfonts.com/) is recommended for icons.
+
+To pull upstream kickstart changes: `git remote add upstream https://github.com/nvim-lua/kickstart.nvim.git && git fetch upstream`.
+
+---
+
 # kickstart.nvim
 
 ## Introduction

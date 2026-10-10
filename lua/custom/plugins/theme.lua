@@ -19,7 +19,21 @@ local registry = {
   { schemes = { 'nightfly' } },
 
   -- Installed on first use.
-  { src = gh 'catppuccin/nvim', name = 'catppuccin', schemes = { 'catppuccin-mocha', 'catppuccin-macchiato', 'catppuccin-frappe', 'catppuccin-latte' } },
+  { src = gh 'catppuccin/nvim', name = 'catppuccin', schemes = { 'catppuccin-mocha', 'catppuccin-macchiato', 'catppuccin-frappe', 'catppuccin-latte' },
+  config = function()
+    require("catppuccin").setup({
+      flavour = "macchiato",
+      color_overrides = {
+        macchiato = {
+          base   = "#000000", -- main editor background
+          mantle = "#050505", -- sidebars / statusline
+          crust  = "#000000", -- deepest background
+        },
+      },
+    })
+  end,
+  },
+
   { src = gh 'rebelot/kanagawa.nvim', schemes = { 'kanagawa-wave', 'kanagawa-dragon', 'kanagawa-lotus' } },
   {
     src = gh 'oskarnurm/koda.nvim',
@@ -91,7 +105,8 @@ local registry = {
 }
 
 local config = {
-  default = 'ayu',
+  -- default = 'catppuccin-macchiato',
+  default = 'sora',
   state_file = vim.fs.joinpath(vim.fn.stdpath 'state', 'theme.txt'),
 }
 
