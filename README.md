@@ -14,7 +14,7 @@ mv ~/.config/nvim ~/.config/nvim.bak 2>/dev/null
 mv ~/.local/share/nvim ~/.local/share/nvim.bak 2>/dev/null
 
 # 3. Clone this repo as your config
-git clone <this-repo-url> ~/.config/nvim
+git clone https://github.com/DarshilDC05/nvim-config.git ~/.config/nvim
 
 # 4. Start Neovim -- plugins install automatically at the versions pinned in nvim-pack-lock.json
 nvim
