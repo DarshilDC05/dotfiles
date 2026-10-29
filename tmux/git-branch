@@ -1,5 +1,5 @@
 #!/bin/sh
-# Git branch of the given directory as a rounded pill for the tmux status bar (see sora.tmux.conf).
+# Git branch of the given directory as a cyan block for the tmux status bar (see sora.tmux.conf).
 # Prints nothing outside a git repository.
 branch=$(git -C "$1" rev-parse --abbrev-ref HEAD 2>/dev/null) || exit 0
-printf '#[fg=#7dcfff]#[bg=#7dcfff,fg=#000000,bold]  %s #[bg=default,fg=#7dcfff,nobold]' "$branch"
+printf '#[fg=#7dcfff]#[bg=#7dcfff,fg=#000000,bold]  %s ' "$branch"
