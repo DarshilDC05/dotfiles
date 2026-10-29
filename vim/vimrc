@@ -1,0 +1,50 @@
+syntax on
+set number
+set tabstop=4
+set shiftwidth=4
+set expandtab
+set wildmenu
+set wildmode=list:longest,full
+set autoindent
+set smartindent
+set cindent
+set tabstop=4
+set shiftwidth=4
+set expandtab
+filetype plugin indent on
+" === Custom Kitty-matching theme ===
+set termguicolors
+
+" Background + text
+hi Normal guifg=#d9d7ce guibg=#0D0D0D
+
+" Cursor (teal like Kitty)
+hi Cursor guifg=#151a24 guibg=#5ccfe6
+
+" Line numbers
+hi LineNr guifg=#3b4261 guibg=#0D0D0D
+hi CursorLineNr guifg=#5ccfe6 guibg=#0D0D0D
+
+" Selection
+hi Visual guibg=#222222
+
+" Status line
+hi StatusLine guifg=#d9d7ce guibg=#2a344a
+hi StatusLineNC guifg=#6b7280 guibg=#0D0D0D
+
+" Syntax (Ayu-inspired accents)
+hi Comment guifg=#5c6773 gui=italic
+hi Keyword guifg=#ffad66
+hi Statement guifg=#ffad66
+hi String guifg=#87d96c
+hi Function guifg=#73d0ff
+hi Type guifg=#5ccfe6
+hi Constant guifg=#ffd173
+" Make ~ (empty lines) light gray
+hi EndOfBuffer guifg=#6b7280 guibg=#0D0D0D
+
+" Make line numbers lighter
+hi LineNr guifg=#9ca3af guibg=#0D0D0D
+hi CursorLineNr guifg=#d1d5db guibg=#0D0D0D
+
+set guicursor=n-v-c-i:ver15

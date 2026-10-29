@@ -1,0 +1,79 @@
+#!/usr/bin/python3
+"""Mirror GNOME's power settings into Caelestia's idle config (shell.json general.idle).
+
+GNOME Settings -> Power drives Hyprland's idle behaviour:
+  Screen Blank (org.gnome.desktop.session idle-delay)   -> lock + screen off, on battery only
+  Automatic Suspend on battery / when plugged in         -> suspend / hibernate
+  Lock screen (org.gnome.desktop.screensaver lock-*)     -> whether and when to lock
+
+On AC the screen never blanks (the user's choice; GNOME has no separate AC value for it).
+On the lock screen, the screen always turns off after LOCKED_BLANK seconds, on AC too.
+
+Runs once with --once, otherwise keeps running and re-syncs whenever a setting changes.
+Started from the hyprland.start hook in ~/.config/caelestia/hypr-user.lua.
+"""
+import json
+import os
+import sys
+
+os.environ.pop("GSETTINGS_SCHEMA_DIR", None)  # Anaconda sets this in interactive shells
+from gi.repository import Gio, GLib
+
+SHELL_JSON = os.path.expanduser("~/.config/caelestia/shell.json")
+ON_AC = "[ \"$(cat /sys/class/power_supply/ADP1/online)\" = 1 ]"
+LOCKED_BLANK = 180
+ACTIONS = {"suspend": "suspend", "hibernate": "hibernate"}
+
+session = Gio.Settings.new("org.gnome.desktop.session")
+screensaver = Gio.Settings.new("org.gnome.desktop.screensaver")
+power = Gio.Settings.new("org.gnome.settings-daemon.plugins.power")
+
+
+def build_idle():
+    # Ignores audio and inhibitors: a locked screen has no reason to stay on
+    timeouts = [{"timeout": LOCKED_BLANK, "idleAction": [os.path.expanduser("~/.local/bin/screen-off"), "--if-locked"],
+                 "returnAction": "dpms on", "respectInhibitors": False}]
+
+    blank = session.get_uint("idle-delay")
+    if blank > 0:
+        if screensaver.get_boolean("lock-enabled"):
+            lock_at = blank + screensaver.get_uint("lock-delay")
+            timeouts.append({"timeout": lock_at, "idleAction": "lock", "inhibitWhenCharging": True, "inhibitWhenAudio": True})
+        timeouts.append({"timeout": blank, "idleAction": "dpms off", "returnAction": "dpms on",
+                         "inhibitWhenCharging": True, "inhibitWhenAudio": True})
+
+    action = ACTIONS.get(power.get_string("sleep-inactive-battery-type"))
+    secs = power.get_int("sleep-inactive-battery-timeout")
+    if action and secs > 0:
+        timeouts.append({"timeout": secs, "idleAction": [action], "inhibitWhenCharging": True, "inhibitWhenAudio": True})
+
+    # Caelestia can skip a timeout on AC but not on battery, so check AC in the command itself
+    action = ACTIONS.get(power.get_string("sleep-inactive-ac-type"))
+    secs = power.get_int("sleep-inactive-ac-timeout")
+    if action and secs > 0:
+        timeouts.append({"timeout": secs,
+                         "idleAction": ["sh", "-c", f"{ON_AC} && systemctl {action}"], "inhibitWhenAudio": True})
+
+    return {"lockBeforeSleep": screensaver.get_boolean("lock-enabled"),
+            "inhibitWhenAudio": False, "timeouts": timeouts}
+
+
+def sync(*_):
+    with open(SHELL_JSON) as f:
+        config = json.load(f)
+    idle = build_idle()
+    if config.get("general", {}).get("idle") == idle:
+        return
+    config.setdefault("general", {})["idle"] = idle
+    tmp = SHELL_JSON + ".idle-sync.tmp"
+    with open(tmp, "w") as f:
+        json.dump(config, f, indent=4)
+        f.write("\n")
+    os.replace(tmp, SHELL_JSON)
+
+
+sync()
+if "--once" not in sys.argv:
+    for s in (session, screensaver, power):
+        s.connect("changed", sync)
+    GLib.MainLoop().run()

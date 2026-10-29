@@ -1,0 +1,7 @@
+#!/bin/sh
+# Start waybar only in top-bar mode (see bar-mode), and restart it if it crashes
+# (e.g. segfaults on live cursor-theme changes); a clean exit stops the loop
+[ "$(cat "$HOME/.config/caelestia/bar-mode" 2>/dev/null || echo top)" = top ] || exit 0
+until waybar "$@"; do
+    sleep 1
+done

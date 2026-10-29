@@ -1,0 +1,65 @@
+#!/bin/sh
+# Switch between Caelestia's side bar and the Waybar top bar.
+#   bar-mode side | top | toggle    set and apply a mode
+#   bar-mode                        apply the mode saved in ~/.config/caelestia/bar-mode
+set -e
+
+MODE_FILE="$HOME/.config/caelestia/bar-mode"
+SHELL_JSON="$HOME/.config/caelestia/shell.json"
+# Laptop panel: hidden from the side bar while an external monitor is connected
+LAPTOP=eDP-1
+
+current=$(cat "$MODE_FILE" 2>/dev/null || echo top)
+mode=${1:-$current}
+if [ "$mode" = toggle ]; then
+    [ "$current" = top ] && mode=side || mode=top
+fi
+
+case "$mode" in
+    side | top) ;;
+    *) echo "usage: bar-mode [side|top|toggle]" >&2; exit 1 ;;
+esac
+
+echo "$mode" > "$MODE_FILE"
+
+monitors=$(hyprctl monitors -j 2>/dev/null || echo '[]')
+
+python3 - "$SHELL_JSON" "$mode" "$LAPTOP" "$monitors" <<'EOF'
+import json, sys
+path, mode, laptop, monitors = sys.argv[1], sys.argv[2], sys.argv[3], json.loads(sys.argv[4])
+externals = [m["name"] for m in monitors if m["name"] != laptop]
+side_excluded = [laptop] if externals else []
+try:
+    with open(path) as f:
+        cfg = json.load(f)
+except FileNotFoundError:
+    cfg = {}
+old = json.dumps(cfg, sort_keys=True)
+bar = cfg.setdefault("bar", {})
+dash = cfg.setdefault("dashboard", {})
+if mode == "side":
+    bar["persistent"] = True
+    bar["excludedScreens"] = side_excluded
+    dash["showOnHover"] = True
+else:
+    bar["persistent"] = False
+    bar["excludedScreens"] = ["^.*$"]
+    dash["showOnHover"] = False
+# Caelestia reloads on every write, so only write when something changed
+if json.dumps(cfg, sort_keys=True) == old:
+    sys.exit(0)
+with open(path, "w") as f:
+    json.dump(cfg, f, indent=4)
+    f.write("\n")
+EOF
+
+if [ "$mode" = top ]; then
+    if ! pgrep -f "$HOME/.local/bin/waybar-respawn" >/dev/null; then
+        hyprctl dispatch "hl.dsp.exec_cmd(\"$HOME/.local/bin/waybar-respawn\")" >/dev/null
+    fi
+else
+    pkill -f "$HOME/.local/bin/waybar-respawn" || true
+    pkill -x waybar || true
+fi
+
+echo "bar mode: $mode"

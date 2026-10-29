@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+# Re-apply the saved bar mode whenever a monitor is plugged in or unplugged, so
+# bar-mode can show the side bar on the laptop panel when it is the only screen.
+import os
+import socket
+import subprocess
+import time
+
+BAR_MODE = os.path.expanduser("~/.local/bin/bar-mode")
+sock_path = os.path.join(
+    os.environ["XDG_RUNTIME_DIR"], "hypr", os.environ["HYPRLAND_INSTANCE_SIGNATURE"], ".socket2.sock"
+)
+
+
+def apply():
+    subprocess.run([BAR_MODE], stdout=subprocess.DEVNULL)
+
+
+apply()
+while True:
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+            s.connect(sock_path)
+            buf = b""
+            while chunk := s.recv(4096):
+                buf += chunk
+                *lines, buf = buf.split(b"\n")
+                if any(l.startswith((b"monitoradded>>", b"monitorremoved>>")) for l in lines):
+                    apply()
+    except OSError:
+        pass
+    time.sleep(2)

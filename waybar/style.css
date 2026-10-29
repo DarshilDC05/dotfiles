@@ -1,0 +1,108 @@
+@import url("file:///home/yoga/.local/state/caelestia/theme/waybar-colors.css");
+
+* {
+    font-family: "Rubik", "CaskaydiaCove Nerd Font";
+    font-size: 14px;
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+}
+
+window#waybar {
+    background: @surface;
+    color: @on_surface;
+}
+
+tooltip {
+    background: @surface_container_high;
+    border: 1px solid @outline;
+    border-radius: 10px;
+}
+
+tooltip label {
+    color: @on_surface;
+}
+
+#custom-activities,
+#workspaces button,
+#clock,
+#pulseaudio,
+#network,
+#bluetooth,
+#battery,
+#custom-notifications,
+#custom-power {
+    padding: 0 10px;
+    /* top 10px sits under Caelestia's frame, which draws over this bar */
+    margin: 11px 0 3px 0;
+    border-radius: 999px;
+    color: @on_surface;
+    background: transparent;
+}
+
+#custom-activities {
+    margin-left: 24px;
+    font-weight: 500;
+}
+
+#workspaces button {
+    padding: 0 8px;
+    color: @on_surface_variant;
+}
+
+#workspaces button.active {
+    background: @primary;
+    color: @on_primary;
+}
+
+#workspaces button.urgent {
+    background: @error;
+    color: @surface;
+}
+
+#window {
+    color: @on_surface_variant;
+    padding: 0 8px;
+    margin-top: 8px;
+}
+
+#clock {
+    font-weight: 500;
+}
+
+#pulseaudio,
+#network,
+#bluetooth,
+#custom-notifications,
+#custom-power {
+    font-family: "CaskaydiaCove Nerd Font";
+    font-size: 16px;
+}
+
+#custom-power {
+    margin-right: 24px;
+}
+
+#tray {
+    margin-top: 8px;
+}
+
+#battery.warning:not(.charging) {
+    color: @error;
+}
+
+#battery.critical:not(.charging) {
+    background: @error;
+    color: @surface;
+}
+
+#custom-activities:hover,
+#workspaces button:hover,
+#clock:hover,
+#pulseaudio:hover,
+#network:hover,
+#bluetooth:hover,
+#custom-notifications:hover,
+#custom-power:hover {
+    background: @surface_container_high;
+}

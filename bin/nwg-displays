@@ -1,0 +1,4 @@
+#!/bin/sh
+exec "$HOME/.local/share/nwg-displays/venv/bin/nwg-displays" \
+    -m "$HOME/.config/caelestia/monitors.conf" \
+    -w "$HOME/.config/caelestia/workspaces.conf" "$@"

@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Snipping tool: freeze the screen, drag a region with slurp, then copy it to the
+# clipboard, save it to ~/Pictures/Screenshots and offer to annotate it in swappy.
+
+dir="$HOME/Pictures/Screenshots"
+mkdir -p "$dir"
+file="$dir/Screenshot_$(date +%Y-%m-%d_%H-%M-%S).png"
+
+# Freeze the screen while selecting (same trick grimblast uses)
+hyprpicker -r -z &
+freeze=$!
+sleep 0.15
+
+region=$(slurp -d -b '#00000066' -c '#ffffffcc' -w 2)
+kill "$freeze" 2>/dev/null
+
+# Esc or a click without dragging cancels
+[ -z "$region" ] && exit 0
+
+# Give the freeze overlay a moment to disappear before capturing
+sleep 0.1
+grim -g "$region" "$file" || exit 1
+wl-copy --type image/png < "$file"
+
+action=$(notify-send -a "Screenshot" -i "$file" "Screenshot taken" \
+    "Copied to clipboard and saved to Pictures/Screenshots" \
+    -A "edit=Edit" -A "open=Open folder")
+
+case "$action" in
+    edit) swappy -f "$file" ;;
+    open) xdg-open "$dir" ;;
+esac

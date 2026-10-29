@@ -1,0 +1,30 @@
+{
+    "theme": {
+        "enableDiscord": false,
+        "enableChromium": false,
+        "postHook": "pkill -SIGUSR2 -x waybar || true; vicinae theme set caelestia >/dev/null 2>&1 || true"
+    },
+    "toggles": {
+        "sysmon": {
+            "btop": {
+                "command": ["/home/yoga/.local/kitty.app/bin/kitty", "--class", "btop", "--title", "btop", "btop"]
+            }
+        },
+        "todo": {
+            "todoist": {
+                "enable": false
+            },
+            "scratch": {
+                "enable": true,
+                "match": [{ "class": "scratch-md" }],
+                "command": ["/home/yoga/.local/kitty.app/bin/kitty", "--class", "scratch-md", "--title", "scratch.md", "/home/yoga/.local/nvim-linux-x86_64/bin/nvim", "/home/yoga/scratch.md"],
+                "move": true
+            }
+        },
+        "music": {
+            "spotify": {
+                "command": ["spotify"]
+            }
+        }
+    }
+}

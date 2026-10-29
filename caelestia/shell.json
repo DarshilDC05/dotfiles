@@ -1,0 +1,81 @@
+{
+    "appearance": {
+        "transparency": {
+            "enabled": false
+        }
+    },
+    "bar": {
+        "excludedScreens": [
+            "eDP-1"
+        ],
+        "persistent": true
+    },
+    "dashboard": {
+        "dragThreshold": 1,
+        "showOnHover": true
+    },
+    "launcher": {
+        "dragThreshold": 1
+    },
+    "services": {
+        "maxVolume": 1.5
+    },
+    "session": {
+        "commands": {
+            "hibernate": [
+                "systemctl",
+                "suspend"
+            ],
+            "logout": [
+                "hyprctl",
+                "dispatch",
+                "hl.dsp.exit()"
+            ]
+        },
+        "dragThreshold": 1,
+        "icons": {
+            "hibernate": "bedtime"
+        }
+    },
+    "sidebar": {
+        "dragThreshold": 1
+    },
+    "general": {
+        "idle": {
+            "lockBeforeSleep": true,
+            "inhibitWhenAudio": false,
+            "timeouts": [
+                {
+                    "timeout": 180,
+                    "idleAction": [
+                        "/home/yoga/.local/bin/screen-off",
+                        "--if-locked"
+                    ],
+                    "returnAction": "dpms on",
+                    "respectInhibitors": false
+                },
+                {
+                    "timeout": 900,
+                    "idleAction": "lock",
+                    "inhibitWhenCharging": true,
+                    "inhibitWhenAudio": true
+                },
+                {
+                    "timeout": 900,
+                    "idleAction": "dpms off",
+                    "returnAction": "dpms on",
+                    "inhibitWhenCharging": true,
+                    "inhibitWhenAudio": true
+                },
+                {
+                    "timeout": 900,
+                    "idleAction": [
+                        "suspend"
+                    ],
+                    "inhibitWhenCharging": true,
+                    "inhibitWhenAudio": true
+                }
+            ]
+        }
+    }
+}

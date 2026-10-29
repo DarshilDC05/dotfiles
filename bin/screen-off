@@ -1,0 +1,14 @@
+#!/bin/sh
+# Turn the screens off. Any key press or mouse move turns them back on.
+#   screen-off            lock first, then turn off (Ctrl+Super+L, bound in hypr-user.lua)
+#   screen-off --if-locked  only turn off if the Caelestia lock screen is up (used by idle-sync)
+export HYPRLAND_INSTANCE_SIGNATURE="${HYPRLAND_INSTANCE_SIGNATURE:-$(ls -t "$XDG_RUNTIME_DIR/hypr/" | head -1)}"
+qs="$HOME/.local/bin/qs"
+
+if [ "$1" = --if-locked ]; then
+    [ "$("$qs" -c caelestia ipc call lock isLocked)" = true ] || exit 0
+else
+    "$qs" -c caelestia ipc call lock lock
+    sleep 1 # let the keys from the shortcut be released, or they wake the screen again
+fi
+hyprctl dispatch 'hl.dsp.dpms({ action = "disable" })'
