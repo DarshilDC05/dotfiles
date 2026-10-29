@@ -16,6 +16,7 @@ BACKED_UP=
 LINKS=(
     "nvim:.config/nvim"
     "kitty/kitty.conf:.config/kitty/kitty.conf"
+    "tmux:.config/tmux"
     "bash/bashrc:.bashrc"
     "bash/bash_profile:.bash_profile"
     "bash/profile:.profile"

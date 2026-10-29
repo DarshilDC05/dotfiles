@@ -31,6 +31,7 @@ Neovim installs its plugins on first launch, at the versions pinned in `nvim/nvi
 | :-- | :-- | :-- |
 | `nvim/` | `~/.config/nvim` | Neovim config, based on kickstart.nvim ([details](nvim/README.md)) |
 | `kitty/kitty.conf` | `~/.config/kitty/kitty.conf` | kitty terminal |
+| `tmux/` | `~/.config/tmux` | tmux, with the [sora](https://github.com/Aejkatappaja/sora) theme matching Neovim |
 | `bash/bashrc`, `bash_profile`, `profile` | `~/.bashrc`, `~/.bash_profile`, `~/.profile` | shell |
 | `git/gitconfig`, `git/ignore` | `~/.gitconfig`, `~/.config/git/ignore` | git identity and global ignores |
 | `vim/vimrc` | `~/.vimrc` | plain Vim, colours matching kitty |
