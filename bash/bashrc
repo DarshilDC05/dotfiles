@@ -128,6 +128,11 @@ else
         export PATH="/home/yoga/anaconda3/bin:$PATH"
     fi
 fi
+
+if [[ "$TERM" == "xterm-kitty" ]]; then
+    export TERM=xterm-256color
+fi
+
 unset __conda_setup
 # <<< conda initialize <<<
 
