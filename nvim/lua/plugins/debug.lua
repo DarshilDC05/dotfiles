@@ -6,7 +6,7 @@
 -- `lldb-dap` is registered too when present, and shows up as a second choice
 -- in the configuration list when you start a session.
 
-local gh = function(repo) return 'https://github.com/' .. repo end
+local gh = require('config.pack').gh
 
 vim.pack.add {
   gh 'mfussenegger/nvim-dap',

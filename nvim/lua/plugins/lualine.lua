@@ -1,12 +1,12 @@
--- Statusline. Replaces kickstart's `mini.statusline` (see SECTION 3 of
--- init.lua, where its setup call is deliberately left out).
+-- Statusline. Replaces mini.statusline, which plugins/editing.lua deliberately
+-- leaves out.
 --
 -- Ported from a lazy.nvim config. The upstream version had a section showing
 -- lazy.nvim's pending-update count via `require('lazy.status')`; that is
 -- specific to that plugin manager and has no `vim.pack` equivalent, so it is
 -- dropped rather than faked.
 
-local gh = function(repo) return 'https://github.com/' .. repo end
+local gh = require('config.pack').gh
 
 vim.pack.add { gh 'nvim-lualine/lualine.nvim' }
 

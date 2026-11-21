@@ -4,7 +4,7 @@
 -- `vim.pack.add` call, and the lazy `config = function() ... end` body is now
 -- just top-level code in this file.
 
-local gh = function(repo) return 'https://github.com/' .. repo end
+local gh = require('config.pack').gh
 
 vim.pack.add { gh 'akinsho/bufferline.nvim' }
 
@@ -71,7 +71,7 @@ local options = {
     sort_by = 'insert_after_current',
     diagnostics = false,
     -- Icons need a Nerd Font; `nvim-web-devicons` is only installed when
-    -- `vim.g.have_nerd_font` is true (see SECTION 3 of init.lua).
+    -- `vim.g.have_nerd_font` is true (see plugins/ui.lua).
     show_buffer_icons = vim.g.have_nerd_font,
     modified_icon = vim.g.have_nerd_font and '●' or '+',
     show_buffer_close_icons = false,
@@ -94,7 +94,7 @@ vim.api.nvim_create_autocmd('ColorScheme', {
 
 -- [[ Keymaps ]]
 -- `[`/`]` pairs are used instead of the upstream config's `<leader>h`/`<leader>l`,
--- which collide with the `[H]unk` which-key group in init.lua.
+-- which collide with the `[H]unk` which-key group in plugins/ui.lua.
 local map = function(lhs, rhs, desc) vim.keymap.set('n', lhs, rhs, { silent = true, desc = desc }) end
 
 map(']b', '<Cmd>BufferLineCycleNext<CR>', 'Next buffer')

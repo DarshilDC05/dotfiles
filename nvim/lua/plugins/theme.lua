@@ -7,16 +7,18 @@
 
 local M = {}
 
-local gh = function(repo) return 'https://github.com/' .. repo end
+local gh = require('config.pack').gh
 
 -- Each entry maps one plugin to the scheme names it provides.
 -- `config(scheme_name)` runs before `:colorscheme` for themes needing setup().
 local registry = {
-  -- Already installed by init.lua; listed here so they show up in the picker.
-  { schemes = { 'ayu', 'ayu-dark', 'ayu-mirage', 'ayu-light' } },
-  { schemes = { 'tokyonight', 'tokyonight-night', 'tokyonight-storm', 'tokyonight-moon', 'tokyonight-day' } },
-  { schemes = { 'moonfly' } },
-  { schemes = { 'nightfly' } },
+  {
+    src = gh 'folke/tokyonight.nvim',
+    schemes = { 'tokyonight', 'tokyonight-night', 'tokyonight-storm', 'tokyonight-moon', 'tokyonight-day' },
+    config = function()
+      require('tokyonight').setup { styles = { comments = { italic = false } } }
+    end,
+  },
 
   -- Installed on first use.
   { src = gh 'catppuccin/nvim', name = 'catppuccin', schemes = { 'catppuccin-mocha', 'catppuccin-macchiato', 'catppuccin-frappe', 'catppuccin-latte' },
@@ -34,7 +36,6 @@ local registry = {
   end,
   },
 
-  { src = gh 'rebelot/kanagawa.nvim', schemes = { 'kanagawa-wave', 'kanagawa-dragon', 'kanagawa-lotus' } },
   {
     src = gh 'oskarnurm/koda.nvim',
     schemes = { 'koda', 'koda-dark', 'koda-moss', 'koda-light', 'koda-glade' },
@@ -51,7 +52,6 @@ local registry = {
       require('koda').setup { colors = overrides[scheme] or {} }
     end,
   },
-  { src = gh 'rose-pine/neovim', name = 'rose-pine', schemes = { 'rose-pine-main', 'rose-pine-moon', 'rose-pine-dawn' } },
   {
     src = gh 'Aejkatappaja/sora',
     schemes = { 'sora' },
@@ -90,18 +90,8 @@ local registry = {
       }
     end,
   },
-  { src = gh 'ellisonleao/gruvbox.nvim', schemes = { 'gruvbox' } },
-  { src = gh 'EdenEast/nightfox.nvim', schemes = { 'nightfox', 'dayfox', 'dawnfox', 'duskfox', 'nordfox', 'terafox', 'carbonfox' } },
-  { src = gh 'navarasu/onedark.nvim', schemes = { 'onedark' } },
-  { src = gh 'sainnhe/everforest', schemes = { 'everforest' } },
-  { src = gh 'sainnhe/sonokai', schemes = { 'sonokai' } },
-  { src = gh 'Mofiqul/dracula.nvim', schemes = { 'dracula', 'dracula-soft' } },
-  { src = gh 'shaunsingh/nord.nvim', schemes = { 'nord' } },
-  { src = gh 'nyoom-engineering/oxocarbon.nvim', schemes = { 'oxocarbon' } },
-  { src = gh 'projekt0n/github-nvim-theme', schemes = { 'github_dark_default', 'github_dark_dimmed', 'github_light_default' } },
 
   -- Ships with Neovim, nothing to install.
-  { schemes = { 'default', 'habamax', 'retrobox', 'sorbet', 'vim', 'wildcharm', 'zaibatsu' } },
 }
 
 local config = {
