@@ -11,17 +11,30 @@ cd ~/dotfiles
 ./install.sh
 ```
 
-`install.sh` (Debian/Ubuntu; asks for sudo for apt):
+`install.sh` (Debian/Ubuntu; asks for sudo for apt) is split into components. With no
+arguments it installs all of them; otherwise only the ones named:
 
-1. Installs CLI tools with apt: git, curl, ripgrep, fd, fzf, jq, xclip, wl-clipboard,
-   tree-sitter-cli, tmux, zoxide, btop, and build tools for Neovim plugins.
-2. Installs the latest Neovim to `~/.local/nvim-linux-<arch>` if Neovim 0.12+ is missing.
-3. Installs kitty to `~/.local/kitty.app` with desktop integration, if missing.
-4. Installs JetBrainsMono Nerd Font to `~/.local/share/fonts`, if missing.
-5. Symlinks every config below into place. Anything it would replace is moved to
-   `~/.dotfiles-backup/<timestamp>/` first.
+```sh
+./install.sh                 # everything
+./install.sh nvim tmux bash  # just these, with their dependencies
+./install.sh links           # only (re)create the symlinks, install nothing
+./install.sh --list          # show components and groups
+```
 
-It is safe to re-run. `./install.sh --links-only` only does step 5.
+| Component | Installs | Links |
+| :-- | :-- | :-- |
+| `packages` | git, curl, jq, ripgrep, fd, fzf, xclip, wl-clipboard, zoxide, tmux, btop | |
+| `nvim` | Neovim 0.12+ (latest release to `~/.local/nvim-linux-<arch>`, if missing); nodejs/npm, gcc, make, unzip, ripgrep, fd, clipboard tools, gdb, python3-venv, imagemagick; tree-sitter CLI from npm | `nvim/` |
+| `kitty` | kitty to `~/.local/kitty.app` with desktop integration, JetBrainsMono Nerd Font (if missing) | `kitty.conf` |
+| `font` | JetBrainsMono Nerd Font to `~/.local/share/fonts` | |
+| `tmux`, `git`, `vim`, `nano`, `btop`, `qutebrowser` | that program from apt | its config |
+| `bash` | fzf, zoxide; creates an empty `~/.bashrc.local` | bash files |
+| `waybar`, `caelestia`, `quickshell`, `bin` | nothing (see "Not tracked") | desktop configs and scripts |
+
+Groups: `all`, `links`, `terminal` (packages nvim kitty tmux bash git) and `desktop` (waybar
+caelestia quickshell bin). Components run in a fixed order whatever order they're given in, and
+their apt packages are installed in one go. Anything a link would replace is moved to
+`~/.dotfiles-backup/<timestamp>/` first, and it is safe to re-run (installed programs are skipped).
 
 Neovim installs its plugins on first launch, at the versions pinned in `nvim/nvim-pack-lock.json`.
 
