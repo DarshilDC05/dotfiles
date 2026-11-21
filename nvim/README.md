@@ -31,6 +31,13 @@ first launch at the versions pinned in `nvim-pack-lock.json`.
 | `lua/plugins/bufferline.lua`, `lualine.lua`, `satellite.lua` | Buffer tabs, statusline, scrollbar |
 | `lua/plugins/theme.lua` | Theme picker (`<leader>uc`, `:Theme`): tokyonight, catppuccin, koda, sora |
 
+## Finding keys
+
+Press `<leader>` (space) and wait: a menu lists every group (`d` debug, `g` git diffs, `h` git
+hunks, `c` CMake, `s` search, ...). `<leader>D` and `<leader>H` open the debug and hunk menus in
+sticky mode: they stay open so each action is a single key (`s` step, `j` next hunk, ...) until
+`Esc`. `<leader>sk` searches all keymaps.
+
 ## Common tasks
 
 - **Add a plugin:** `vim.pack.add { gh 'owner/repo' }` plus its `setup()` in the matching

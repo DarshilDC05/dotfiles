@@ -254,4 +254,8 @@ end, 'Debug: Add [W]atch')
 map('<leader>dW', function() dapui.elements.watches.remove() end, 'Debug: Remove [W]atch')
 map('<leader>dC', function() dapui.elements.watches.clear() end, 'Debug: [C]lear watches')
 
+-- Sticky debug menu: keeps the <leader>d list open so each step is one key
+-- (s s i o c ...) instead of <leader>d + key every time. Esc closes it.
+map('<leader>D', function() require('which-key').show { keys = '<leader>d', loop = true } end, 'Debug mode (sticky menu)')
+
 pcall(function() require('which-key').add { { '<leader>d', group = '[D]ebug' } } end)

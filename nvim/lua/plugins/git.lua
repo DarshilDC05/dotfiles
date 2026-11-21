@@ -22,6 +22,11 @@ require('gitsigns').setup {
       if vim.wo.diff then return vim.cmd.normal { '[c', bang = true } end
       gs.nav_hunk 'prev'
     end, 'Jump to previous git [c]hange')
+    -- Same jumps inside the <leader>h menu, so the sticky menu (<leader>H) can
+    -- walk through hunks with j/k and stage (s) or reset (r) each one.
+    map('n', '<leader>hj', function() gs.nav_hunk 'next' end, 'next hunk')
+    map('n', '<leader>hk', function() gs.nav_hunk 'prev' end, 'previous hunk')
+    map('n', '<leader>H', function() require('which-key').show { keys = '<leader>h', loop = true } end, 'Git hunk mode (sticky menu)')
 
     map('v', '<leader>hs', function() gs.stage_hunk { vim.fn.line '.', vim.fn.line 'v' } end, 'git [s]tage hunk')
     map('v', '<leader>hr', function() gs.reset_hunk { vim.fn.line '.', vim.fn.line 'v' } end, 'git [r]eset hunk')
