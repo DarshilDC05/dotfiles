@@ -24,7 +24,3 @@ require('mini.ai').setup {
 
 -- Surroundings: saiw) add, sd' delete, sr)' replace.
 require('mini.surround').setup()
-
--- :MarkdownPreview opens a live preview in the browser. Its app/ needs
--- `npm install`, which config/pack.lua runs after install and update.
-vim.pack.add { gh 'iamcco/markdown-preview.nvim' }

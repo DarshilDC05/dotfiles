@@ -17,7 +17,7 @@ first launch at the versions pinned in `nvim-pack-lock.json`.
 | `lua/config/autocmds.lua` | Yank highlight, reload files changed on disk |
 | `lua/config/pack.lua` | `gh()` URL helper and post-install build steps |
 | `lua/plugins/ui.lua` | which-key, devicons, fidget |
-| `lua/plugins/editing.lua` | guess-indent, autopairs, todo-comments, mini.ai/surround, markdown-preview |
+| `lua/plugins/editing.lua` | guess-indent, autopairs, todo-comments, mini.ai/surround |
 | `lua/plugins/git.lua` | gitsigns |
 | `lua/plugins/telescope.lua` | Fuzzy finder and its `<leader>s…` keys, LSP pickers |
 | `lua/plugins/neo-tree.lua` | File tree (`<leader>e`) |
@@ -25,6 +25,7 @@ first launch at the versions pinned in `nvim-pack-lock.json`.
 | `lua/plugins/format.lua` | conform.nvim (`<leader>f`, optional format on save) |
 | `lua/plugins/completion.lua` | blink.cmp and LuaSnip |
 | `lua/plugins/treesitter.lua` | Parsers, highlighting, indentation |
+| `lua/plugins/markdown.lua` | Markdown rendered in the buffer (`<leader>tm` toggles), inline images, `:MarkdownPreview` in the browser |
 | `lua/plugins/debug.lua` | nvim-dap with GDB (C/C++/Rust) |
 | `lua/plugins/bufferline.lua`, `lualine.lua`, `satellite.lua` | Buffer tabs, statusline, scrollbar |
 | `lua/plugins/theme.lua` | Theme picker (`<leader>uc`, `:Theme`): tokyonight, catppuccin, koda, sora |
@@ -40,3 +41,10 @@ first launch at the versions pinned in `nvim-pack-lock.json`.
 
 The `upstream` git remote still points at kickstart.nvim for reference, but this config no longer
 follows its single-file layout, so merging upstream changes won't apply cleanly.
+
+## Images in markdown
+
+Linked images (`![alt](path.png)`) are drawn inline by snacks.nvim through kitty's graphics
+protocol, so they only show in kitty (or another terminal that speaks that protocol). Inside tmux they need
+`set -g allow-passthrough on`, which `tmux/tmux.conf` sets; images can still flicker or linger
+when switching tmux panes. `:checkhealth snacks` shows what's missing.
