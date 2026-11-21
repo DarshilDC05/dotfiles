@@ -25,6 +25,8 @@ vim.api.nvim_create_autocmd('PackChanged', {
       run_build(name, { 'make' }, ev.data.path)
     elseif name == 'LuaSnip' and vim.fn.executable 'make' == 1 then
       run_build(name, { 'make', 'install_jsregexp' }, ev.data.path)
+    elseif name == 'markdown-preview.nvim' and vim.fn.executable 'npm' == 1 then
+      run_build(name, { 'npm', 'install', '--no-fund', '--no-audit' }, ev.data.path .. '/app')
     elseif name == 'nvim-treesitter' then
       if not ev.data.active then vim.cmd.packadd 'nvim-treesitter' end
       vim.cmd 'TSUpdate'
