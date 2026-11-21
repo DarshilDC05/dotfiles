@@ -18,7 +18,7 @@ first launch at the versions pinned in `nvim-pack-lock.json`.
 | `lua/config/pack.lua` | `gh()` URL helper and post-install build steps |
 | `lua/plugins/ui.lua` | which-key, devicons, fidget |
 | `lua/plugins/editing.lua` | guess-indent, autopairs, todo-comments, mini.ai/surround |
-| `lua/plugins/git.lua` | gitsigns |
+| `lua/plugins/git.lua` | gitsigns (hunks, `<leader>h…`), diffview (diffs and history, `<leader>g…`) |
 | `lua/plugins/telescope.lua` | Fuzzy finder and its `<leader>s…` keys, LSP pickers |
 | `lua/plugins/neo-tree.lua` | File tree (`<leader>e`) |
 | `lua/plugins/lsp.lua` | Language servers (Mason installs them) and LSP keys |
@@ -26,7 +26,8 @@ first launch at the versions pinned in `nvim-pack-lock.json`.
 | `lua/plugins/completion.lua` | blink.cmp and LuaSnip |
 | `lua/plugins/treesitter.lua` | Parsers, highlighting, indentation |
 | `lua/plugins/markdown.lua` | Markdown rendered in the buffer (`<leader>tm` toggles), inline images, `:MarkdownPreview` in the browser |
-| `lua/plugins/debug.lua` | nvim-dap with GDB (C/C++/Rust) |
+| `lua/plugins/cmake.lua` | CMake projects: configure/build/run/debug (`<leader>c…`), clangd reload |
+| `lua/plugins/debug.lua` | nvim-dap: GDB for C/C++/Rust, debugpy for Python (`<leader>d…`) |
 | `lua/plugins/bufferline.lua`, `lualine.lua`, `satellite.lua` | Buffer tabs, statusline, scrollbar |
 | `lua/plugins/theme.lua` | Theme picker (`<leader>uc`, `:Theme`): tokyonight, catppuccin, koda, sora |
 
@@ -48,3 +49,10 @@ Linked images (`![alt](path.png)`) are drawn inline by snacks.nvim through kitty
 protocol, so they only show in kitty (or another terminal that speaks that protocol). Inside tmux they need
 `set -g allow-passthrough on`, which `tmux/tmux.conf` sets; images can still flicker or linger
 when switching tmux panes. `:checkhealth snacks` shows what's missing.
+
+## C++ projects
+
+`cpp-new myproj` (from `~/dotfiles/bin`) creates a CMake + Ninja project: every `.cpp` in `src/` is
+built automatically, and `./run [args]` builds if needed and runs `build/debug/myproj`. In nvim,
+opened from the project root: `<leader>cg` configure once, then `<leader>cb` build,
+`<leader>cr` run, `<leader>cd` debug (breakpoints with `<leader>db`).

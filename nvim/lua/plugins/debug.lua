@@ -1,4 +1,4 @@
--- Debugging for C / C++ / Rust, primarily via GDB.
+-- Debugging for C / C++ / Rust (via GDB) and Python (via debugpy).
 --
 -- Ported from a lazy.nvim config, with the adapter swapped from `lldb-dap`
 -- to GDB's own DAP interface: since GDB 14, `gdb --interpreter=dap` speaks the
@@ -13,6 +13,7 @@ vim.pack.add {
   gh 'rcarriga/nvim-dap-ui',
   gh 'nvim-neotest/nvim-nio',
   gh 'theHamsta/nvim-dap-virtual-text',
+  gh 'mfussenegger/nvim-dap-python',
 }
 
 local dap = require 'dap'
@@ -93,6 +94,15 @@ if gdb ~= '' then
     type = 'executable',
     command = gdb,
     args = { '--interpreter=dap', '--eval-command', 'set print pretty on' },
+    -- Drop lldb-style fields that other plugins add (cmake-tools sends
+    -- runInTerminal, console and initCommands). With runInTerminal or
+    -- initCommands present, GDB runs the program without ever setting the
+    -- breakpoints.
+    enrich_config = function(config, on_config)
+      local c = vim.deepcopy(config)
+      c.runInTerminal, c.console, c.initCommands, c.stopOnEntry = nil, nil, nil, nil
+      on_config(c)
+    end,
   }
 
   vim.list_extend(configurations, {
@@ -165,6 +175,22 @@ end
 dap.configurations.c = configurations
 dap.configurations.cpp = configurations
 dap.configurations.rust = configurations
+
+-- ---------------------------------------------------------------------------
+-- Python
+-- ---------------------------------------------------------------------------
+-- debugpy runs from Mason's own venv (installed via `extra_tools` in
+-- plugins/lsp.lua). The program itself runs with the active $VIRTUAL_ENV or
+-- $CONDA_PREFIX python, falling back to `python3`, which nvim-dap-python
+-- resolves on its own. <leader>dc offers "file", "file:args", attach, etc.
+local debugpy_python = vim.fn.stdpath 'data' .. '/mason/packages/debugpy/venv/bin/python'
+if vim.fn.executable(debugpy_python) == 1 then
+  require('dap-python').setup(debugpy_python)
+else
+  -- First start: Mason is still installing debugpy. Fall back to a python
+  -- that has it, if any; restart nvim once Mason is done.
+  require('dap-python').setup 'python3'
+end
 
 -- ---------------------------------------------------------------------------
 -- UI

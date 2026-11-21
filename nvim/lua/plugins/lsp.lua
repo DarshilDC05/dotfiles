@@ -36,7 +36,9 @@ local servers = {
 }
 
 -- Extra Mason tools that aren't LSP servers (formatters, linters, debug adapters).
-local extra_tools = {}
+local extra_tools = {
+  'debugpy', -- Python debugger (plugins/debug.lua)
+}
 
 vim.pack.add {
   gh 'neovim/nvim-lspconfig', -- default server configs

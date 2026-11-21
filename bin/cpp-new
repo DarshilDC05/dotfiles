@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# Create a C++ project set up for CMake + Ninja, clangd and the nvim cmake-tools keys.
+#
+#   cpp-new <name>            new project in ./<name>
+#   cpp-new .                 set up the current folder (existing files are kept)
+#   cpp-new --std 17 <name>   C++ standard (default 20)
+#
+# Every .cpp under src/ is compiled and linked automatically (no need to list files in
+# CMakeLists.txt). Headers go in include/ or next to the sources. Then:
+#   cd <name> && nvim .       <leader>cg configure, <leader>cb build, <leader>cd debug
+#   ./run [args]              (any terminal) build if needed, then run build/debug/<name>
+set -euo pipefail
+
+usage() { awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"; }
+
+std=20
+dir=
+while [ $# -gt 0 ]; do
+    case $1 in
+        -h | --help) usage; exit 0 ;;
+        --std) std=${2:?--std needs a value, e.g. 17}; shift 2 ;;
+        -*) echo "cpp-new: unknown option $1" >&2; exit 1 ;;
+        *) [ -z "$dir" ] || { echo "cpp-new: one project at a time" >&2; exit 1; }; dir=$1; shift ;;
+    esac
+done
+[ -n "$dir" ] || { usage; exit 1; }
+
+mkdir -p "$dir"
+dir=$(cd "$dir" && pwd)
+# CMake project and target name: folder name with anything unusual turned into _
+name=$(basename "$dir" | sed 's/[^A-Za-z0-9_]/_/g')
+cd "$dir"
+
+# Write a file only if it doesn't exist yet
+write() {
+    if [ -e "$1" ]; then
+        echo "  kept    $1 (already exists)"
+        cat >/dev/null
+    else
+        mkdir -p "$(dirname "$1")"
+        cat >"$1"
+        echo "  created $1"
+    fi
+}
+
+echo "Setting up $name in $dir"
+
+write CMakeLists.txt <<EOF
+cmake_minimum_required(VERSION 3.21)
+project($name LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD $std)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # for clangd
+# Link it into the project root, where clangd looks, whichever preset or shell configured last
+file(CREATE_LINK \${CMAKE_BINARY_DIR}/compile_commands.json
+     \${CMAKE_SOURCE_DIR}/compile_commands.json SYMBOLIC)
+
+# Every .cpp under src/ is part of the program. CONFIGURE_DEPENDS re-checks the
+# list on each build, so new files are picked up without editing this file.
+file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
+add_executable(\${PROJECT_NAME} \${SOURCES})
+target_include_directories(\${PROJECT_NAME} PRIVATE include src)
+target_compile_options(\${PROJECT_NAME} PRIVATE -Wall -Wextra -Wpedantic)
+
+# Libraries: find the package, then link it. For example, with libfmt-dev installed:
+#   find_package(fmt REQUIRED)
+#   target_link_libraries(\${PROJECT_NAME} PRIVATE fmt::fmt)
+# Threads:
+#   find_package(Threads REQUIRED)
+#   target_link_libraries(\${PROJECT_NAME} PRIVATE Threads::Threads)
+EOF
+
+write CMakePresets.json <<'EOF'
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": { "CMAKE_EXPORT_COMPILE_COMMANDS": "ON" }
+    },
+    {
+      "name": "debug",
+      "displayName": "Debug",
+      "inherits": "base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "release",
+      "displayName": "Release",
+      "inherits": "base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "debug", "configurePreset": "debug" },
+    { "name": "release", "configurePreset": "release" }
+  ]
+}
+EOF
+
+write src/main.cpp <<'EOF'
+#include <iostream>
+
+int main() {
+    std::cout << "Hello from main!\n";
+    return 0;
+}
+EOF
+
+mkdir -p include
+
+# ./run [args]: incremental build, then run. For running from another terminal while
+# editing in nvim. PRESET=release ./run for the release build.
+write run <<EOF
+#!/usr/bin/env bash
+# Build if anything changed, then run. PRESET=release ./run for the release build.
+set -e
+cd "\$(dirname "\$0")"
+preset=\${PRESET:-debug}
+[ -f "build/\$preset/build.ninja" ] || cmake --preset "\$preset" >/dev/null
+cmake --build --preset "\$preset"
+exec "./build/\$preset/$name" "\$@"
+EOF
+chmod +x run
+
+write .gitignore <<'EOF'
+build/
+compile_commands.json
+.cache/
+EOF
+
+if command -v git >/dev/null && ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    git init -q && echo "  git init"
+fi
+
+cat <<EOF
+
+Done. Next:
+  cd $dir && nvim .
+  <leader>cg  configure (once; pick the "debug" preset if asked)
+  <leader>cb  build    <leader>cr  build and run    <leader>cd  build and debug
+In another terminal:
+  ./run [args]   builds if anything changed, then runs build/debug/$name
+EOF

@@ -30,6 +30,7 @@ require 'plugins.completion'
 require 'plugins.treesitter'
 require 'plugins.markdown'
 require 'plugins.debug'
+require 'plugins.cmake' -- after debug: uses its gdb adapter
 require 'plugins.bufferline'
 require 'plugins.lualine'
 require 'plugins.satellite'

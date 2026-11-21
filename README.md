@@ -24,7 +24,7 @@ arguments it installs all of them; otherwise only the ones named:
 | Component | Installs | Links |
 | :-- | :-- | :-- |
 | `packages` | git, curl, jq, ripgrep, fd, fzf, xclip, wl-clipboard, zoxide, tmux, btop | |
-| `nvim` | Neovim 0.12+ (latest release to `~/.local/nvim-linux-<arch>`, if missing); nodejs/npm, gcc, make, unzip, ripgrep, fd, clipboard tools, gdb, python3-venv, imagemagick; tree-sitter CLI from npm | `nvim/` |
+| `nvim` | Neovim 0.12+ (latest release to `~/.local/nvim-linux-<arch>`, if missing); nodejs/npm, gcc, make, unzip, ripgrep, fd, clipboard tools, gdb, python3-venv, imagemagick, g++/cmake/ninja; tree-sitter CLI from npm | `nvim/` |
 | `kitty` | kitty to `~/.local/kitty.app` with desktop integration, JetBrainsMono Nerd Font (if missing) | `kitty.conf` |
 | `font` | JetBrainsMono Nerd Font to `~/.local/share/fonts` | |
 | `tmux`, `git`, `vim`, `nano`, `btop`, `qutebrowser` | that program from apt | its config |
@@ -54,7 +54,7 @@ Neovim installs its plugins on first launch, at the versions pinned in `nvim/nvi
 | `waybar/` | `~/.config/waybar/*` | top bar for the Hyprland desktop |
 | `caelestia/` | `~/.config/caelestia/*` | Caelestia (Hyprland shell) user overrides and templates |
 | `quickshell/overview/` | `~/.config/quickshell/overview` | Super+Tab overview and Alt+Tab switcher |
-| `bin/*` | `~/.local/bin/*` | desktop helper scripts (bar mode, snipping tool, idle sync, ...) |
+| `bin/*` | `~/.local/bin/*` | helper scripts: `cpp-new` (new CMake C++ project), desktop scripts (bar mode, snipping tool, idle sync, ...) |
 
 `caelestia/shell.json` is copied rather than linked, and only when missing: `bar-mode` and
 `idle-sync` rewrite it on every change.

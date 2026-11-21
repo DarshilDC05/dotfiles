@@ -44,3 +44,16 @@ require('gitsigns').setup {
     map({ 'o', 'x' }, 'ih', gs.select_hunk, 'git hunk')
   end,
 }
+
+-- Side-by-side diff of all changed files, and file/branch history.
+-- In the view: <Tab>/<S-Tab> next/previous file, - stage/unstage, g? help.
+vim.pack.add { require('config.pack').gh 'sindrets/diffview.nvim' }
+require('diffview').setup {}
+
+local function map(lhs, rhs, desc) vim.keymap.set('n', lhs, rhs, { desc = desc }) end
+map('<leader>gd', '<cmd>DiffviewOpen<CR>', '[G]it [D]iff working tree')
+map('<leader>gm', '<cmd>DiffviewOpen origin/HEAD...HEAD<CR>', '[G]it diff against [M]ain (this branch)')
+map('<leader>gf', '<cmd>DiffviewFileHistory %<CR>', '[G]it [F]ile history')
+map('<leader>gl', '<cmd>DiffviewFileHistory<CR>', '[G]it [L]og (repo history)')
+map('<leader>gq', '<cmd>DiffviewClose<CR>', '[G]it diff [Q]uit')
+pcall(function() require('which-key').add { { '<leader>g', group = '[G]it' } } end)

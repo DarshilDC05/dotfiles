@@ -34,7 +34,7 @@ COMPONENTS=(
     "waybar:waybar config and style (waybar itself not installed)"
     "caelestia:Caelestia user overrides and templates; seeds shell.json"
     "quickshell:Super+Tab overview / Alt+Tab switcher config"
-    "bin:desktop helper scripts into ~/.local/bin"
+    "bin:helper scripts (desktop, cpp-new) into ~/.local/bin"
 )
 
 # Shorthands that expand to several components
@@ -54,8 +54,9 @@ declare -A APT_DEPS=(
     # runs from nvim/lua/config/pack.lua); telescope-fzf-native and LuaSnip:
     # make gcc; treesitter parsers: gcc (CLI comes from npm); telescope: ripgrep fd;
     # clipboard: xclip wl-clipboard; C/C++ debugging (plugins/debug.lua): gdb;
-    # images in markdown (snacks.nvim, plugins/markdown.lua): imagemagick
-    [nvim]="git curl tar gzip unzip make gcc ripgrep fd-find xclip wl-clipboard nodejs python3-venv gdb imagemagick"
+    # images in markdown (snacks.nvim, plugins/markdown.lua): imagemagick;
+    # C++ projects (plugins/cmake.lua, bin/cpp-new): g++ cmake ninja-build
+    [nvim]="git curl tar gzip unzip make gcc g++ cmake ninja-build ripgrep fd-find xclip wl-clipboard nodejs python3-venv gdb imagemagick"
     [kitty]="curl xz-utils fontconfig"
     [font]="curl xz-utils fontconfig"
     [tmux]="tmux git"
